@@ -128,14 +128,20 @@ return "NotVerified";
 ```
 
 # Renew Membership
-In the following example, we are creating Renew Membership Workflow when user registers for one year.
+In the following example, we are creating Renew Membership Workflow when user registers for one year. In the following example, we will renew the membership after 364 days from the current utc date. The workflow will be suspended immediately and it will not occupy any memory. After 364 days, workflow will restart and will continue to renew. However, if user decides to cancel, you can raise an event with `context` that will cause workflow to cancel.
 ```c#
 public class RenewMembershipWorkflow: Workflow<RenewMembershipWorkflow,long,string> {
+
+    public const string Cancel = nameof(Cancel);
     
     public async Task<string> RunAsync(long id) {
 
-        var at = TimeSpan.FromDays(364);
-        
+        var till = TimeSpan.FromDays(364);
+        var (name, result) = await this.WaitForExtenralEvents(till, Cancel);
+        if (name == Cancel) {
+            // user has cancelled the membership, exit..
+            return "Cancelled";
+        }
         // at this time, this workflow will be suspended and removed from the execution
         // internally it will throw `ActivitySuspendedException` and it will start
         // just before the given timespan
