@@ -21,6 +21,9 @@ Long running workflows with ability to suspend and replay the workflow in future
 7. Abstract Storage - you can create your own storage, in memory Mock storage, Sqlite Storage (for mobile) and Azure Table Storage is included.
 8. Unit testable - Mocks package contains useful mocks to unit test your workflows.
 
+## Activity Execution Logic
+![Activity Workflow](https://github.com/neurospeech/eternity/raw/main/Activity-Workflow.png)
+
 ## Comparison with Durable Tasks
 1. Eternity framework allows non deterministric workflows. Activity replay is only dependent on parameters passed to the activity.
 2. Inside a workflow, a method name with same set of parameters at the same timeline will never be executed again.
