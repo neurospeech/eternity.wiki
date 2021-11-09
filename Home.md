@@ -24,6 +24,9 @@ Long running workflows with ability to suspend and replay the workflow in future
 ## Activity Execution Logic
 ![Activity Workflow](https://github.com/neurospeech/eternity/raw/main/Activity-Workflow.png)
 
+1. Activities are only executed once which are guaranteed via lock, an activity must finish successfully in 60 seconds.
+2. Activities can be scheduled in future.
+
 ## Comparison with Durable Tasks
 1. Eternity framework allows non deterministric workflows. Activity replay is only dependent on parameters passed to the activity.
 2. Inside a workflow, a method name with same set of parameters at the same timeline will never be executed again.
