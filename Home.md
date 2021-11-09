@@ -1,0 +1,31 @@
+# Eternity Framework
+
+Long running workflows with ability to suspend and replay the workflow in future. Workflow is set of activities called in `RunAsync` method, state of each activity is persisted in history table so that replay will achieve same result.
+
+## NuGet
+| Name                                               | Package                                                                                                                                                        |
+|----------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| NeuroSpeech.Eternity                               | [![NuGet](https://img.shields.io/nuget/v/NeuroSpeech.Eternity.svg?label=NuGet)](https://www.nuget.org/packages/NeuroSpeech.Eternity)                           |
+| NeuroSpeech.Eternity.DependencyInjectionExtensions | [![NuGet](https://img.shields.io/nuget/v/NeuroSpeech.Eternity.DependencyInjectionExtensions.svg?label=NuGet)](https://www.nuget.org/packages/NeuroSpeech.Eternity.DependencyInjectionExtensions) |
+| NeuroSpeech.Eternity.AzureStorage                  | [![NuGet](https://img.shields.io/nuget/v/NeuroSpeech.Eternity.AzureStorage.svg?label=NuGet)](https://www.nuget.org/packages/NeuroSpeech.Eternity.AzureStorage) |
+| NeuroSpeech.Eternity.SqliteStorage                 | [![NuGet](https://img.shields.io/nuget/v/NeuroSpeech.Eternity.SqliteStorage.svg?label=NuGet)](https://www.nuget.org/packages/NeuroSpeech.Eternity.SqliteStorage) |
+| NeuroSpeech.Eternity.Mocks                         | [![NuGet](https://img.shields.io/nuget/v/NeuroSpeech.Eternity.Mocks.svg?label=NuGet)](https://www.nuget.org/packages/NeuroSpeech.Eternity.Mocks)               |
+
+## Features
+1. Strongly typed API
+2. Mobile Ready - Storage is abstract and does support running workflows in Mobile Devices.
+3. Dependency Injection - easy integration with Microsoft Dependency Injection Extensions
+4. Activities are simple public virtual C# methods
+5. Support for external events, workflow can wait for external events
+6. Really very large workflow supports, duration of waiting can have timeout for days/months/weeks. This allows in creating workflow for monthly/yearly memberships.
+7. Abstract Storage - you can create your own storage, in memory Mock storage, Sqlite Storage (for mobile) and Azure Table Storage is included.
+8. Unit testable - Mocks package contains useful mocks to unit test your workflows.
+
+## Comparison with Durable Tasks
+1. Eternity framework allows non deterministric workflows. Activity replay is only dependent on parameters passed to the activity.
+2. Inside a workflow, a method name with same set of parameters at the same timeline will never be executed again.
+3. You can also mark activity as unique parameters to make activity unique throughtout the execution.
+4. An event can only be raised if workflow is waiting for an event, unlike Durable Tasks. You can choose to fire an exception if workflow is not waiting for an event.
+5. You can wait for an event from days to months. You can easily create workflows for membership renewals etc.
+6. We have created Mock Storage, you can unit test your workflows spanning days/months easily against in memory storage.
+7. Storage engine interface is small, you can easily use it to create storage even on mobile devices. We will soon offer Sqlite storage.
