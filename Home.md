@@ -20,6 +20,9 @@ Long running workflows with ability to suspend and replay the workflow in future
 6. Really very large workflow supports, duration of waiting can have timeout for days/months/weeks. This allows in creating workflow for monthly/yearly memberships.
 7. Abstract Storage - you can create your own storage, in memory Mock storage, Sqlite Storage (for mobile) and Azure Table Storage is included.
 8. Unit testable - Mocks package contains useful mocks to unit test your workflows.
+9. Support for non deterministic workflows, activities are isolated by parameters and time of execution, (you can also make Activity unique) so same activity method with same parameter anywhere in the workflow will execute only once and will give same result.
+10. Workflow can wait for multiple events, and when you raise an event, it will optionally throw an exception if workflow is not waiting.
+11. You can wait for events for days/months. It does not occupy any resources, waiting occurs in queue, and workers do not stay busy while waiting.
 
 ## Activity Execution Logic
 ![Activity Workflow](https://github.com/neurospeech/eternity/raw/main/Activity-Workflow.png)
