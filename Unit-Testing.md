@@ -1,5 +1,12 @@
 We have created `NeuroSpeech.Eternity.Mocks` package which provides Mock engine and storage. You can create unit tests easily as shown below.
 
+# MockEngine 
+MockEngine is a `ServiceProvider` with all mock services registered including MockStorage and MockClock.
+
+# ProcessMessageOnceAsync
+
+It will process all messages in queue that are before `MockClock`'s time. This will help you in increasing clock manually by the time and you can process messages again.
+
 ```c#
 public class SignupWorkflow : Workflow<SignupWorkflow, string, string>
 {
