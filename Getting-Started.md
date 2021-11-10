@@ -44,9 +44,6 @@ Each workflow is identified by unique alpha numeric ID, it can be anything but i
 ```c#
 // create new workflow and execute now
 var id = await SignupWorkflow.CreateAsync(context, "sample@gmail.com");
-
-// raise an event...
-await context.RaiseEventAsync(id, SignupWorkflow.Verify, verificationCode);
 ```
 
 # Signup Example
@@ -100,3 +97,11 @@ public class SignupWorkflow : Workflow<SignupWorkflow, string, string> {
     }
 }
 ```
+
+# Raise an Event
+```c#
+// raise an event...
+await context.RaiseEventAsync(id, SignupWorkflow.Verify, verificationCode);
+```
+
+You can call `context.RaiseEventAsync` from anywhere, it accepts ID of the workflow, name of event and a result you want to pass on. Event can be raised by any machine as long as it has same underlying storage.
