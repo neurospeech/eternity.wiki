@@ -39,6 +39,8 @@ services.AddEternityServiceScope();
 This will make every activity execute in separate service scope, you can inject scoped services in Activities.
 
 # Create new workflow
+Each workflow is identified by unique alpha numeric ID, it can be anything but it has to be unique. If you use Azure Storage as Eternity Storage then ID must be escaped. If you do not specify ID, a new `Guid` will be created. `CreateAsync` has an overload which allows you to specify ID and input. Input does not have to be unique, but ID has to be unique per workflow.
+
 ```c#
 // create new workflow and execute now
 var id = await SignupWorkflow.CreateAsync(context, "sample@gmail.com");
