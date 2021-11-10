@@ -73,6 +73,7 @@ public class SignupWorkflow : Workflow<SignupWorkflow, string, string> {
         await SendEmailAsync(input, code);
         for (int i = 0; i < 3; i++)
         {
+            // upon timeout, name is null
             var (name, result) = await WaitForExternalEventsAsync(maxWait, Resend, Verify);
             switch(name)
             {
