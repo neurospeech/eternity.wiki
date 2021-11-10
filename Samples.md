@@ -184,5 +184,92 @@ public class RenewMembershipWorkflow: Workflow<RenewMembershipWorkflow,long,stri
 }
 ```
 
+# Blocking Users by IP Address
+Surprisingly, Eternity Workflow can be used as interactive state machine. Lets review following example where in we want to block user for particular IP address if more than 3 failed login attempts occur in short period of time (lets say 1 minute).
 
+```c#
+public class BanUserByIPWorkflow: Workflow<BanUserByIPWorkflow, string, string> {
 
+    public const string Offense = nameof(Offense);
+
+    public async Task<string> RunAsync(string ip) {
+
+        // PreserveTimeSpan preserves workflow for specified time
+        // after workflow was successfully executed
+        // We can use this property to ban ip address for 5 minutes
+        // and after 5 minutes, workflow will be deleted
+
+        PreserveTimeSpan = TimeSpan.FromMinutes(5);
+
+        // We will wait for external event by our microservice to raise event
+        // if an offence event was raised, we increase counter and if 3 offense
+        // were raised in less than 3 minutes, we will return "Banned". In this case
+        // workflow will be kept alive for 5 minutes..
+        for(int i = 0; i < 3; i++) {
+            var (name,result) = await this.WaitForExternalEvents(
+                TimeSpan.FromSeconds(60),
+                Offense);
+            if(name == Offense) {
+                continue;
+            }
+            // no offense in 60 seconds
+            // delete immediately...
+            PreserveTimeSpan = TimeSpan.Zero;
+            return "NotBanned";
+        }
+        return "Banned";
+    }
+}
+```
+
+## Usage
+We will create or update workflow when failed login attempt occurs. If workflow exists, we raise an event for `Offence`.
+```c#
+
+[HttpPost]
+public async Task<IActionResult> LoginPage(
+    [FromService] EternityContext context,
+    [FromBody] Body model
+) {
+
+    if(loginFailed) {
+        var ipAddress = ....
+        // azure table storage requires some encoding
+        var id = Uri.EscapeDataString(ipAddress);
+        var r = await BanUserByIPWorkflow.GetStatusAsync(context,
+            id);
+        if(r == null) {
+            // create a new workflow 
+            await BanUserByIPWorkflow.CreateAsync(context, 
+                 id);
+        } else {
+            // register additional offense
+            await context.RaiseEventAsync(
+                  id,
+                  BanUserByIPWorkflow.Offense);
+        }
+     }
+     ...
+}
+```
+
+Following method will first check if `BanUserByIPWorkflow` with given ID (IP Address) exists with result "Banned".
+
+```c#
+[HttpGet]
+public async Task<IActionResult> LoginPage(
+    [FromService] EternityContext context
+) {
+    var ipAddress = ....
+    // azure table storage requires some encoding
+    var id = Uri.EscapeDataString(ipAddress);
+    var r = await BanUserByIPWorkflow.GetStatusAsync(context,
+        id);
+    if(r?.Result == "Banned") {
+         return Forbidden();
+    }
+    ....
+}
+```
+
+Interesting part is, you don't need to create special table and need to set a timer to delete bad IP address entries. Everything occurs and retains as if workflows are always existing in memory retaining correct states. And these workflows are machine independent, so they can be used by various machines using same Azure Storage. And changes exists everywhere.
