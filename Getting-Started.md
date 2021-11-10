@@ -1,5 +1,7 @@
 # Configure Workflow Service
 ```c#
+// This context will be used by any machine who will create workflow
+// , raise an event or execute the workflows
 public class WorkflowContext: EternityContext {
 
    public WorkflowContext(IServiceProvider services):
@@ -8,7 +10,8 @@ public class WorkflowContext: EternityContext {
    }
 }
 
-// register this as background service
+// register this as background service only on machine
+// which will actually process the messages
 public class WorkflowBackgroundService : BackgroundService {
     private readonly WorkflowContext workflowContext;
     private readonly TelemetryClient telemetryClient;
@@ -30,6 +33,8 @@ public class WorkflowBackgroundService : BackgroundService {
     }
 }
 ```
+
+You can have multiple machines to process the message queue and any machine can create workflow and raise an event.
 
 # Register Service Scope
 To enable `Microsoft.DependencyInjection.Extensions` Scope, add following in configure method.
