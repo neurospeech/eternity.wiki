@@ -46,7 +46,7 @@ Each workflow is identified by unique alpha numeric ID, it can be anything but i
 var id = await SignupWorkflow.CreateAsync(context, "sample@gmail.com");
 ```
 
-# Signup Example
+# Workflow Example
 Lets assume we want to verify email address of user before signup, we want to set max timeout to 45 minutes and maximum 3 retries.
 
 Activities are methods of the same class marked with `[Activity]` attribute and methods must be public and virtual.
