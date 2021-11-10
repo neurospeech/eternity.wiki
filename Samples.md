@@ -135,7 +135,8 @@ public class RenewMembershipWorkflow: Workflow<RenewMembershipWorkflow,long,stri
 
     public const string Cancel = nameof(Cancel);
     
-    public async Task<string> RunAsync(long id) {
+    
+    public async Task<string> RunAsync(long userId) {
 
         var till = TimeSpan.FromDays(364);
         var (name, result) = await this.WaitForExtenralEvents(till, Cancel);
@@ -148,11 +149,12 @@ public class RenewMembershipWorkflow: Workflow<RenewMembershipWorkflow,long,stri
         // just before the given timespan
 
         for(int i = 0; i<3; i++) {
-            var success = await RewewAsync(id, at);
+            var success = await RewewAsync(userId, at);
             if(success) {
 
-                // restart the same workflow
-                await RenewMembershipWorkflow.CreateAsync(this.Context, id);
+                // restart the same workflow with same user id
+                // however workflow will have new workflow id
+                await RenewMembershipWorkflow.CreateAsync(this.Context, userId);
 
                 return "Done";
             }
@@ -168,17 +170,17 @@ public class RenewMembershipWorkflow: Workflow<RenewMembershipWorkflow,long,stri
 
     [Activity]
     public virtual async Task<bool> RenewAsync(
-        long id, 
+        long userId, 
         [Schedule] TimeSpan at, 
         [Inject] IPaymentService paymentService = null,
         [Inject] IEmailService emailService = null
         ) {
 
-        var result = await paymentService.ChargeAsync(id);
+        var result = await paymentService.ChargeAsync(userId);
         if(result.Success) {
             return true;
         }
-        await emailService.SendFailedRenewalAsync(id);
+        await emailService.SendFailedRenewalAsync(userId);
         return false;
     }   
 }
