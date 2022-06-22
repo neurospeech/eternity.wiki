@@ -1,12 +1,20 @@
 # Configure Workflow Service
 ```c#
+// You must inject EternityClock before resolving WorkflowContext.
+
+services.AddSingleton<EternityClock>();
+
 // This context will be used by any machine who will create workflow
 // , raise an event or execute the workflows
 public class WorkflowContext: EternityContext {
 
    public WorkflowContext(IServiceProvider services):
-        base(new EternitySqlStorage("Connection String ... "), services.GetRequiredService<EternityClock>()), 
-            services, services.GetRequiredService<EternityClock>()) {
+        base(
+            new EternitySqlStorage(
+                 "Connection String ... ",
+                  services.GetRequiredService<EternityClock>()), 
+            services, 
+            services.GetRequiredService<EternityClock>()) {
    }
 }
 
