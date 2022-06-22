@@ -5,8 +5,8 @@
 public class WorkflowContext: EternityContext {
 
    public WorkflowContext(IServiceProvider services):
-        base(new EternityAzureStorage(("ET", "azure storage connection string...")), 
-            services, new EternityClock()) {
+        base(new EternitySqlStorage("Connection String ... "), services.GetRequiredService<EternityClock>()), 
+            services, services.GetRequiredService<EternityClock>()) {
    }
 }
 
