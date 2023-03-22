@@ -31,6 +31,10 @@ public class WorkflowBackgroundService : BackgroundService {
     }
 
     protected async override Task ExecuteAsync(CancellationToken stoppingToken) {
+
+        // optinal... to run workflows that are configured to execute daily
+        workflowService.RunDailyWorkflows(stoppingToken, "Default");
+
         while (!stoppingToken.IsCancellationRequested) {
             try {
                 await workflowService.ProcessMessagesAsync(cancellationToken: stoppingToken);
@@ -119,3 +123,25 @@ await context.RaiseEventAsync(id, SignupWorkflow.Verify, verificationCode);
 ```
 
 You can call `context.RaiseEventAsync` from anywhere, it accepts ID of the workflow, name of event and a result you want to pass on. Event can be raised by any machine as long as it has same underlying storage.
+
+# Daily Workflows
+
+To execute one workflow daily, you can create workflow as shown below.
+
+```c#
+[ScheduleDaily("Default")]
+public class SendDailyReminder: DailyWorkflow {
+
+    public async Task<string> RunAsync(string input) {
+          // ... do something....
+        return "Ok";
+    }
+
+}
+```
+
+Register in services. WorkflowService can find DailyWorkflows only if you register the assembly where it is defined. Please add following code in `Startup.cs`
+
+```c#
+    services.RegisterDailyWorkflows(this.GetType().Assembly);
+```
